@@ -37,7 +37,7 @@ Public Class ImportSVGAction : Implements IUndoableAction
 
     Public Function Execute() As Boolean Implements IUndoableAction.Execute
         If String.IsNullOrEmpty(_filePath) AndAlso _svgData Is Nothing Then Return False
-        If Not String.IsNullOrEmpty(_filePath) AndAlso Not System.IO.File.Exists(_filePath) Then Return False
+        If _svgData Is Nothing AndAlso Not System.IO.File.Exists(_filePath) Then Return False
 
         Dim imported = If(_svgData IsNot Nothing, _svgService.ParseFromDocument(_svgData), _svgService.ParseFromFile(_filePath))
         If imported Is Nothing OrElse Not imported.Any() Then Return False

@@ -11,8 +11,10 @@
 "Adaptive Sampling Sensitivity" = "Sensibilité de l’échantillonnage adaptatif"
 "Adaptive Sampling Window" = "Fenêtre d’échantillonnage adaptatif"
 "Add Machine" = "Add Machine" # LOC:TODO
+"Add _Drag Knife Calibration Pattern" = "Add _Drag Knife Calibration Pattern" # LOC:TODO
 "Add _Weeding Boxes" = "Add _Weeding Boxes" # LOC:TODO
 "Added Preset" = "Préréglage ajouté"
+"Adds a test pattern for tuning the blade Tool Diameter. Hold Shift to click where to place it." = "Adds a test pattern for tuning the blade Tool Diameter. Hold Shift to click where to place it." # LOC:TODO
 "Alignment" = "Alignement"
 "Allow Travel in Outlines" = "Autoriser les déplacements dans les contours"
 "An unknown error occurred" = "Une erreur inconnue s’est produite"
