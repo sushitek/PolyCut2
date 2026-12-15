@@ -26,6 +26,9 @@ Public Class InputToMillimetresConverter
             Return DependencyProperty.UnsetValue
         End If
         input = input.Replace(" ", "")
+        ' Accept both "," and "." as the decimal point, whatever the Windows region setting.
+        ' Thousands separators are not supported (nobody types "1,000 mm"); "1,5" and "1.5" both mean 1.5.
+        input = input.Replace(",", ".")
         Dim operators = New List(Of Char) From {"+", "-", "*", "/"}
 
         If operators.Exists(Function(op) input.Contains(op)) Then
@@ -33,8 +36,10 @@ Public Class InputToMillimetresConverter
             Dim resultArray As String() = Regex.Split(input, $"({String.Join("|", "\+", "-", "\*", "/")})")
 
             For i = 0 To resultArray.Length - 1
-                If Not operators.Contains(resultArray(i)) Then
-                    resultArray(i) = CStr(UnitConverter(resultArray(i)))
+                ' Empty parts come from a leading or unary minus ("-1.6", "2*-3"): leave them empty.
+                ' Numbers are written back with "." so DataTable.Compute can read them in any locale.
+                If resultArray(i) <> "" AndAlso Not operators.Contains(resultArray(i)) Then
+                    resultArray(i) = UnitConverter(resultArray(i)).ToString(CultureInfo.InvariantCulture)
                 End If
             Next
 
@@ -46,7 +51,7 @@ Public Class InputToMillimetresConverter
                 Dim dataTable As New DataTable()
                 Dim result As Object = dataTable.Compute(expression, String.Empty)
                 Debug.WriteLine(result)
-                input = result
+                input = System.Convert.ToString(result, CultureInfo.InvariantCulture)
             Catch ex As Exception
                 ' Handle invalid expressions or other exceptions
                 Debug.WriteLine("error")
@@ -80,22 +85,23 @@ Public Class InputToMillimetresConverter
     End Function
 
     Private Shared Function UnitConverter(value As String) As Decimal
-        value = value.ToLower.Trim
-        If Not IsNumeric(value) Then
-            If value.EndsWith("in") OrElse value.EndsWith("inches") Then
-                value = ExtractDecimalNumber(value)
-                value *= 25.4
-            ElseIf value.EndsWith("cm") OrElse value.EndsWith("centimetres") Then
-                value = ExtractDecimalNumber(value)
-                value *= 10
-            ElseIf value.EndsWith("mm") OrElse value.EndsWith("millimetres") Then
-                value = ExtractDecimalNumber(value)
-            Else
-                value = ExtractDecimalNumber(value)
-            End If
+        ' Parse with "." as the decimal point regardless of the Windows region setting.
+        ' (IsNumeric/CDbl use the region setting, so on a comma-decimal system "8.2" became 82.)
+        value = value.ToLower.Trim.Replace(",", ".")
+
+        Dim number As Decimal
+        If Decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, number) Then
+            Return Math.Round(number, 4)
         End If
 
-        Return Math.Round(CDbl(value), 4)
+        Dim factor As Decimal = 1D
+        If value.EndsWith("in") OrElse value.EndsWith("inches") Then
+            factor = 25.4D
+        ElseIf value.EndsWith("cm") OrElse value.EndsWith("centimetres") Then
+            factor = 10D
+        End If
+
+        Return Math.Round(ExtractDecimalNumber(value) * factor, 4)
 
     End Function
 
