@@ -160,6 +160,25 @@ Partial Public Class MainViewModel : Inherits ObservableObject
         Await WeedingBoxTool.OpenOptionsAsync(Document, PolyCanvas.ActiveInstance, SelectionManager, _undoRedoService, _snackbarService)
     End Function
 
+    ' Adds the drag knife calibration pattern 15 mm in from the bed's front-left corner.
+    ' Hold Shift to click where to place it instead.
+    <RelayCommand>
+    Private Async Function AddDragKnifeCalibration() As Task
+        Dim clickToPlace = (Keyboard.Modifiers And ModifierKeys.Shift) <> 0
+        _navigationService.Navigate(GetType(SVGPage))
+
+        Dim action As New ImportSVGAction(Document, _svgImportService, DragKnifeCalibrationPattern.BuildDocument(), DragKnifeCalibrationPattern.Name & ".svg")
+        If clickToPlace AndAlso ImportPlacement IsNot Nothing Then
+            Dim position = Await ImportPlacement(DragKnifeCalibrationPattern.Name)
+            If Not position.HasValue Then Return
+            action.PlacementPosition = position
+        Else
+            action.PlacementPosition = DragKnifeCalibrationPattern.DefaultPosition(CDbl(Printer.BedHeight))
+        End If
+
+        If action.Execute() Then _undoRedoService.Push(action)
+    End Function
+
     <RelayCommand> Public Sub Undo()
         PolyCanvas.ActiveInstance?.CommitActiveText()
         _undoRedoService.Undo()

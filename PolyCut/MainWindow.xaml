@@ -299,6 +299,12 @@
 
                                 </ui:MenuItem>
 
+                                <ui:MenuItem Command="{Binding AddDragKnifeCalibrationCommand}" ToolTip="{loc:T 'Adds a test pattern for tuning the blade Tool Diameter. Hold Shift to click where to place it.'}">
+                                    <ui:MenuItem.Header>
+                                        <AccessText VerticalAlignment="Center" loc:L.Value="Add _Drag Knife Calibration Pattern" />
+                                    </ui:MenuItem.Header>
+                                </ui:MenuItem>
+
 
                             </ui:MenuItem>
 
